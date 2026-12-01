@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import SiteHeader from "../components/site-header";
+import CurrentYear from "../components/current-year";
 
 type PageFrameProps = {
   kicker: string;
@@ -35,7 +36,13 @@ export default function PageFrame({
       </main>
       <footer className="bg-[#171717] px-4 py-8 text-white sm:px-6 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Children&apos;s Aid Foundation (CAFO).</p>
+          <p>
+            ©{" "}
+            <Suspense fallback={null}>
+              <CurrentYear />
+            </Suspense>{" "}
+            Children&apos;s Aid Foundation (CAFO).
+          </p>
           <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 text-gray-300">
             <a href="/" className="hover:text-white">Home</a>
             <a href="/about" className="hover:text-white">About Us</a>
