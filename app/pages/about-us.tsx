@@ -1,34 +1,82 @@
+import ExploreMore from "../components/explore-more";
+import MissionSection from "../components/home/mission-section";
+import SplitSection from "../components/split-section";
+import Container from "../components/ui/container";
 import PageFrame from "./page-frame";
+
+const partners = [
+  {
+    title: "Parents and guardians",
+    text: "They know their children best and help us find those who need support.",
+  },
+  {
+    title: "Community leaders",
+    text: "They connect us with families and help us reach children in need.",
+  },
+  {
+    title: "Local schools",
+    text: "They help us identify children and keep them learning.",
+  },
+];
 
 export default function AboutUsPage() {
   return (
     <PageFrame
-      kicker="Who We Are"
-      title="Making a difference in the lives of children."
-      description="Children's Aid Foundation (CAFO) is a registered charitable organisation based in Blantyre, Malawi, established in 2017."
+      title="Making a difference in the lives of children"
+      description="A registered charitable organisation in Blantyre, Malawi, supporting vulnerable children since 2017."
+      image="community"
+      imageAlt="Community members working together"
     >
-      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-10">
-        <img
-          src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1000&q=85"
-          alt="Community members working together"
-          className="h-72 w-full rounded-3xl object-cover sm:h-[420px]"
-        />
-        <div>
-          <h2 className="text-3xl font-extrabold sm:text-4xl">Our commitment</h2>
-          <p className="mt-6 leading-8 text-gray-600">
-            We support vulnerable children, particularly orphans, children living with HIV and children from disadvantaged families. We work alongside parents, guardians, community leaders and local schools to identify children who need assistance.
+      <section className="bg-white py-20 sm:py-28">
+        <Container>
+          <p className="max-w-4xl text-2xl font-medium leading-snug tracking-tight sm:text-3xl lg:text-4xl">
+            Children’s Aid Foundation (CAFO) is a registered charitable
+            organisation based in Blantyre, Malawi, established in 2017.
           </p>
-          <p className="mt-5 leading-8 text-gray-600">
-            Our approach is caring and respectful: every child deserves dignity, protection and the opportunity to learn and thrive.
-          </p>
-          <a
-            href="/programs"
-            className="mt-8 inline-flex rounded-full bg-[#176B3A] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#12542D]"
-          >
-            Explore Our Programs →
-          </a>
-        </div>
+        </Container>
       </section>
+
+      <SplitSection
+        tone="mist"
+        title="The children we support"
+        image="school"
+        alt="Children receiving education"
+        href="/programs"
+        cta="Our programs"
+      >
+        <p>
+          We are committed to supporting vulnerable children, particularly
+          orphans, children living with HIV and children from disadvantaged
+          families.
+        </p>
+        <p>
+          Our approach is caring and respectful. Every child deserves dignity,
+          protection and the opportunity to learn and thrive.
+        </p>
+      </SplitSection>
+
+      <section className="bg-white py-20 sm:py-28">
+        <Container>
+          <div className="max-w-xl">
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem]">How we work</h2>
+            <p className="mt-5 text-muted">
+              We work closely with the people around each child to identify who
+              needs assistance and to support them well.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-10 border-t border-line pt-10 md:grid-cols-3">
+            {partners.map((partner) => (
+              <div key={partner.title}>
+                <h3 className="text-xl">{partner.title}</h3>
+                <p className="mt-3 text-muted">{partner.text}</p>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <MissionSection />
+      <ExploreMore current="/about" />
     </PageFrame>
   );
 }

@@ -1,41 +1,31 @@
-const areas = [
-  "Mulanje",
-  "Thyolo",
-  "Phalombe",
-  "Blantyre",
-  "Chiradzulu",
-  "Zomba",
-  "Mwanza",
-];
+import { DISTRICTS } from "@/app/lib/content";
+import ButtonLink from "../ui/button-link";
+import Container from "../ui/container";
 
 export default function CatchmentAreasSection() {
   return (
-    <section className="bg-[#176B3A] px-6 py-20 text-white">
-      <div className="mx-auto max-w-7xl lg:flex lg:items-center lg:justify-between lg:gap-16">
-        <div className="max-w-lg">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-green-200">
-            Where We Work
-          </p>
-          <h2 className="mt-4 text-4xl font-extrabold">
-            Supporting communities across Malawi.
+    <section className="bg-white py-20 sm:py-28">
+      <Container>
+        <div className="max-w-xl">
+          <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem]">
+            Supporting communities across Malawi
           </h2>
-          <p className="mt-5 leading-8 text-white/75">
-            CAFO promotes inclusion and belonging for vulnerable children and
-            young people throughout its catchment areas.
+          <p className="mt-5 text-muted">
+            We promote inclusion and belonging for vulnerable children and young
+            people in seven districts.
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:mt-0 lg:min-w-[500px]">
-          {areas.map((area) => (
-            <div
-              key={area}
-              className="rounded-xl border border-white/20 bg-white/10 px-5 py-5 text-center text-sm font-semibold transition hover:bg-white hover:text-[#176B3A]"
-            >
-              {area}
-            </div>
+        <ul className="mt-12 flex flex-wrap gap-x-10 gap-y-4 text-3xl font-medium tracking-tight sm:text-4xl lg:text-5xl">
+          {DISTRICTS.map((district) => (
+            <li key={district}>{district}</li>
           ))}
-        </div>
-      </div>
+        </ul>
+
+        <ButtonLink href="/work#where-we-work" className="mt-12">
+          Read more
+        </ButtonLink>
+      </Container>
     </section>
   );
 }

@@ -1,46 +1,40 @@
+import ExploreMore from "../components/explore-more";
+import SplitSection from "../components/split-section";
+import { PROGRAMS } from "../lib/content";
 import PageFrame from "./page-frame";
-
-const programs = [
-  {
-    title: "Food & Nutrition",
-    description:
-      "Providing nutritious food to vulnerable children to support healthy growth and wellbeing.",
-  },
-  {
-    title: "Education Support",
-    description:
-      "Providing school uniforms, shoes, exercise books, pens and textbooks to children in need.",
-  },
-  {
-    title: "Health & Protection",
-    description:
-      "Promoting children's rights, healthcare, protection and safe environments free from abuse and discrimination.",
-  },
-];
 
 export default function ProgramsPage() {
   return (
     <PageFrame
-      kicker="What We Do"
-      title="Practical support for children to thrive."
-      description="Our programs respond to the everyday needs of children and families, helping young people grow up healthy, protected and ready to learn."
+      title="Practical support for children to thrive"
+      description="Our programs respond to the everyday needs of children and families, so young people can grow up healthy, protected and ready to learn."
+      image="school"
+      imageAlt="Children in a classroom"
     >
-      <section className="mx-auto grid max-w-7xl gap-5 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-2 lg:grid-cols-3 lg:px-10">
-        {programs.map((program, index) => (
-          <article
-            key={program.title}
-            className="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm sm:p-9"
-          >
-            <p className="text-sm font-bold tracking-[0.2em] text-[#B83A3A]">
-              PROGRAM {String(index + 1).padStart(2, "0")}
-            </p>
-            <h2 className="mt-5 text-2xl font-extrabold text-[#176B3A]">
-              {program.title}
-            </h2>
-            <p className="mt-4 leading-7 text-gray-600">{program.description}</p>
-          </article>
-        ))}
-      </section>
+      {PROGRAMS.map((program, index) => (
+        <SplitSection
+          key={program.slug}
+          id={program.slug}
+          title={program.title}
+          image={program.image}
+          alt={program.title}
+          imagePosition={program.position}
+          reverse={index % 2 === 1}
+          tone={index % 2 === 0 ? "white" : "mist"}
+          href="/contact"
+          cta="Support this program"
+        >
+          <p>{program.summary}</p>
+          <ul className="divide-y divide-line border-y border-line text-ink">
+            {program.details.map((detail) => (
+              <li key={detail} className="py-3">
+                {detail}
+              </li>
+            ))}
+          </ul>
+        </SplitSection>
+      ))}
+      <ExploreMore current="/programs" />
     </PageFrame>
   );
 }

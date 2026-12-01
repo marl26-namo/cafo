@@ -10,16 +10,18 @@ import SiteHeader from "./components/site-header";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white text-[#171717]">
+    <>
       <SiteHeader />
-      <HeroSection />
-      <ProgramHighlightsSection />
-      <AboutSection />
-      <MissionSection />
-      <ObjectivesSection />
-      <CatchmentAreasSection />
-      <CallToActionSection />
+      <main>
+        <HeroSection />
+        <AboutSection />
+        <MissionSection />
+        <ProgramHighlightsSection />
+        <ObjectivesSection />
+        <CatchmentAreasSection />
+        <CallToActionSection />
+      </main>
       <SiteFooter />
-    </main>
+    </>
   );
 }

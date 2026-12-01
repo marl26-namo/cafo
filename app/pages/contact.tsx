@@ -1,37 +1,66 @@
+import ButtonLink from "../components/ui/button-link";
+import ContactForm from "../components/contact-form";
+import Container from "../components/ui/container";
+import { DISTRICTS } from "../lib/content";
+import { SITE } from "../lib/site";
 import PageFrame from "./page-frame";
 
 export default function ContactPage() {
   return (
     <PageFrame
-      kicker="Get Involved"
-      title="Help build a brighter future for every child."
-      description="Your support can help vulnerable children access nutritious food, education, healthcare and the protection they deserve."
+      title="Help build a brighter future for every child"
+      description="Your support helps vulnerable children get nutritious food, education, healthcare and the protection they deserve."
+      image="hero"
+      imageAlt="Children smiling together"
+      imagePosition="object-[50%_30%]"
     >
-      <section className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-2 lg:px-10">
-        <div className="rounded-3xl bg-[#176B3A] p-7 text-white sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-green-200">
-            Our Location
-          </p>
-          <h2 className="mt-4 text-3xl font-extrabold">Blantyre, Malawi</h2>
-          <p className="mt-5 max-w-lg leading-8 text-white/80">
-            Children&apos;s Aid Foundation works with communities in Mulanje, Thyolo, Phalombe, Blantyre, Chiradzulu, Zomba and Mwanza.
-          </p>
-        </div>
-        <div className="rounded-3xl border border-gray-100 bg-[#F8F7F3] p-7 sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#B83A3A]">
-            Ways to Help
-          </p>
-          <h2 className="mt-4 text-3xl font-extrabold">Stand with children.</h2>
-          <p className="mt-5 leading-8 text-gray-600">
-            Learn about our programs and the work happening across our catchment districts. Together, we can support children&apos;s education, wellbeing and protection.
-          </p>
-          <a
-            href="/work"
-            className="mt-8 inline-flex rounded-full bg-[#176B3A] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#12542D]"
-          >
-            See Our Work →
-          </a>
-        </div>
+      <section className="bg-white py-20 sm:py-28">
+        <Container>
+          <div className="grid gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
+            <div className="max-w-md">
+              <h2 className="text-3xl sm:text-4xl">Get in touch</h2>
+              <p className="mt-5 text-muted">
+                Tell us how you would like to help, or ask us about our work.
+              </p>
+              <dl className="mt-10 divide-y divide-line border-y border-line">
+                <div className="py-5">
+                  <dt className="text-sm text-muted">Based in</dt>
+                  <dd className="mt-1 font-semibold">{SITE.location}</dd>
+                </div>
+                <div className="py-5">
+                  <dt className="text-sm text-muted">Email</dt>
+                  <dd className="mt-1 font-semibold">
+                    <a href={`mailto:${SITE.email}`} className="hover:text-brand">
+                      {SITE.email}
+                    </a>
+                  </dd>
+                </div>
+                <div className="py-5">
+                  <dt className="text-sm text-muted">Districts we serve</dt>
+                  <dd className="mt-1 font-semibold">{DISTRICTS.join(", ")}</dd>
+                </div>
+              </dl>
+            </div>
+            <div className="max-w-xl">
+              <ContactForm />
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <section className="bg-mist py-20 sm:py-28">
+        <Container>
+          <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-xl">
+              <h2 className="text-3xl sm:text-4xl">See where your support goes</h2>
+              <p className="mt-5 text-muted">
+                Learn about our programs and the work happening across our
+                districts.
+              </p>
+            </div>
+            <ButtonLink href="/work">Our work</ButtonLink>
+          </div>
+        </Container>
       </section>
     </PageFrame>
   );

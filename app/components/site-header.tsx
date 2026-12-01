@@ -1,92 +1,137 @@
-import Image from "next/image";
+"use client";
 
-const navigationLinks = [
-  { href: "/about", label: "ABOUT US" },
-  { href: "/programs", label: "OUR PROGRAMS" },
-  { href: "/work", label: "OUR WORK" },
-  { href: "/contact", label: "CONTACT" },
-];
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { NAV } from "@/app/lib/site";
+import LogoMark from "./logo-mark";
 
 export default function SiteHeader() {
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    const frame = requestAnimationFrame(onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const solid = scrolled || open;
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-10">
-        <a
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
+        solid
+          ? "border-b border-line bg-white text-ink"
+          : "on-dark border-b border-transparent bg-transparent text-white"
+      }`}
+    >
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
+        <Link
           href="/"
-          className="flex shrink-0 items-center gap-2"
+          aria-label="Children's Aid Foundation home"
+          className="flex items-center gap-3"
+          onClick={() => setOpen(false)}
         >
-          <Image
-            src="/logo.png"
-            alt=""
-            width={1280}
-            height={1229}
-            unoptimized
-            className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"
-          />
-          <span className="leading-tight">
-            <span className="block text-base font-extrabold tracking-tight text-[#171717] sm:text-lg">
-              CHILDREN&apos;S <span className="text-[#B83A3A]">AID</span>
+          <LogoMark />
+          <span className="text-[15px] font-extrabold leading-tight tracking-tight">
+            <span>
+              CHILDREN&apos;S <span className="text-accent">AID</span>
             </span>
-            <span className="block text-[10px] font-bold tracking-[0.19em] text-[#176B3A] sm:text-xs">
+            <span className="block text-[10px] font-bold tracking-[0.19em] text-brand">
               FOUNDATION
             </span>
           </span>
-        </a>
+        </Link>
 
-        <nav
-          aria-label="Main navigation"
-          className="hidden items-center gap-6 text-sm font-medium text-gray-600 lg:flex"
-        >
-          <a href="/" className="transition hover:text-[#176B3A]">HOME</a>
-          {navigationLinks.map((link) => (
-            <a key={link.href} href={link.href} className="transition hover:text-[#176B3A]">
+        <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+          {NAV.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={isActive(link.href) ? "page" : undefined}
+              className="nav-link text-[15px] font-medium"
+            >
               {link.label}
-            </a>
+            </Link>
           ))}
+          <Link
+            href="/contact"
+            className={`rounded-full px-5 py-2.5 text-[15px] font-semibold transition-colors ${
+              solid
+                ? "bg-brand text-white hover:bg-brand-deep"
+                : "bg-white text-ink hover:bg-mist"
+            }`}
+          >
+            Support us
+          </Link>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <a
-            href="/contact"
-            className="hidden rounded-full bg-[#176B3A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#12542D] sm:inline-flex sm:px-5"
-          >
-            SUPPORT US
-          </a>
-          <details className="mobile-menu relative lg:hidden">
-            <summary
-              aria-label="Toggle navigation menu"
-              className="flex h-11 w-11 cursor-pointer list-none flex-col items-center justify-center gap-1.5 rounded-full border border-gray-200 text-[#176B3A] transition hover:bg-green-50"
-            >
-              <span className="mobile-menu-bar h-0.5 w-5 rounded-full bg-current" />
-              <span className="mobile-menu-bar h-0.5 w-5 rounded-full bg-current" />
-              <span className="mobile-menu-bar h-0.5 w-5 rounded-full bg-current" />
-            </summary>
-            <nav
-              aria-label="Mobile navigation"
-              className="absolute right-0 top-full mt-3 flex w-[min(18rem,calc(100vw-2rem))] flex-col rounded-2xl border border-gray-100 bg-white p-3 text-sm font-medium text-gray-700 shadow-xl"
-            >
-              <a href="/" className="rounded-xl px-4 py-3 transition hover:bg-green-50 hover:text-[#176B3A]">
-                HOME
-              </a>
-              {navigationLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-xl px-4 py-3 transition hover:bg-green-50 hover:text-[#176B3A]"
-                >
-                  {link.label}
-                </a>
-              ))}
-              <a
-                href="/contact"
-                className="mt-2 rounded-xl bg-[#176B3A] px-4 py-3 text-center font-semibold text-white transition hover:bg-[#12542D]"
-              >
-                SUPPORT US
-              </a>
-            </nav>
-          </details>
-        </div>
+        <button
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          onClick={() => setOpen((value) => !value)}
+          className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full lg:hidden"
+        >
+          <span
+            className={`h-0.5 w-6 bg-current transition-transform duration-200 ${
+              open ? "translate-y-1 rotate-45" : ""
+            }`}
+          />
+          <span
+            className={`h-0.5 w-6 bg-current transition-transform duration-200 ${
+              open ? "-translate-y-1 -rotate-45" : ""
+            }`}
+          />
+        </button>
       </div>
+
+      {open && (
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile"
+          className="border-t border-line bg-white px-5 pb-8 pt-4 text-ink sm:px-8 lg:hidden"
+        >
+          {NAV.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={isActive(link.href) ? "page" : undefined}
+              onClick={() => setOpen(false)}
+              className={`block border-b border-line py-4 text-xl font-medium ${
+                isActive(link.href) ? "text-brand" : ""
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <Link
+            href="/contact"
+            onClick={() => setOpen(false)}
+            className="mt-6 block rounded-full bg-brand px-6 py-3.5 text-center font-semibold text-white"
+          >
+            Support us
+          </Link>
+        </nav>
+      )}
     </header>
   );
 }
