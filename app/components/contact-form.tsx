@@ -1,25 +1,47 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { SITE } from "../lib/site";
 
 const field =
   "mt-2 w-full rounded-md border border-ink/40 bg-white px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-2 focus:outline-offset-2 focus:outline-brand";
 
 export default function ContactForm() {
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle",
+  );
+  const [errorMessage, setErrorMessage] = useState("");
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") ?? "");
-    const email = String(data.get("email") ?? "");
-    const message = String(data.get("message") ?? "");
-    const body = `${message}\n\n${name}\n${email}`;
-    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(
-      `Message from ${name}`,
-    )}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setStatus("sending");
+    setErrorMessage("");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          email: data.get("email"),
+          message: data.get("message"),
+        }),
+      });
+      const result = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        setStatus("error");
+        setErrorMessage(result.error ?? "Unable to send your message. Please try again.");
+        return;
+      }
+
+      form.reset();
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+      setErrorMessage("Unable to send your message. Please check your connection and try again.");
+    }
   }
 
   return (
@@ -51,13 +73,19 @@ export default function ContactForm() {
       </div>
       <button
         type="submit"
+        disabled={status === "sending"}
         className="rounded-full bg-brand px-7 py-3.5 text-[15px] font-semibold leading-none text-white transition-colors hover:bg-brand-deep"
       >
-        Send message
+        {status === "sending" ? "Sending…" : "Send message"}
       </button>
-      {sent && (
+      {status === "sent" && (
         <p role="status" className="text-sm text-muted">
-          Your email app should now open with your message. Send it from there.
+          Thank you. Your message has been sent to our organisation.
+        </p>
+      )}
+      {status === "error" && (
+        <p role="alert" className="text-sm text-red-700">
+          {errorMessage}
         </p>
       )}
     </form>

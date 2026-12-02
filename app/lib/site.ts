@@ -4,8 +4,7 @@ export const SITE = {
   name: "Children’s Aid Foundation",
   short: "CAFO",
   location: "Blantyre, Malawi",
-  // TODO: replace with CAFO's real address. The contact form opens an
-  // email to this address.
+  // TODO: replace with CAFO's real public contact address.
   email: "info@cafo.example",
   // Add full URLs to show social icons in the footer. Empty ones are hidden.
   social: { facebook: "", instagram: "", youtube: "" },
