@@ -44,7 +44,7 @@ export const PROGRAMS: {
       "Access to healthcare",
       "Safe environments, free from abuse and discrimination",
     ],
-    image: "hero",
+    image: "protection",
     position: "object-[50%_30%]",
   },
 ];

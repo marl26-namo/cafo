@@ -11,7 +11,8 @@ export const IMAGES = {
   hero: unsplash("1488521787991-ed7bbaae773c"),
   community: unsplash("1469571486292-0ba58a3f068b"),
   child: unsplash("1503454537195-1dcabb73ffb9"),
-  school: unsplash("1509062522246-3755977927d7"),
+  school: "/school.jpg",
+  protection: "/protection.jpg",
 } as const;
 
 export type ImageKey = keyof typeof IMAGES;

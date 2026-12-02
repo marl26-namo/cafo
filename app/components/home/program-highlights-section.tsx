@@ -20,9 +20,9 @@ export default function ProgramHighlightsSection() {
           <ButtonLink href="/programs">All programs</ButtonLink>
         </div>
 
-        <div className="mt-14 grid gap-12 md:grid-cols-3 md:gap-8 lg:gap-10">
+        <div className="mt-14 grid items-stretch gap-12 md:grid-cols-3 md:gap-8 lg:gap-10">
           {PROGRAMS.map((program) => (
-            <article key={program.slug}>
+            <article key={program.slug} className="flex h-full flex-col">
               <Link
                 href={`/programs#${program.slug}`}
                 tabIndex={-1}
@@ -38,8 +38,11 @@ export default function ProgramHighlightsSection() {
                 />
               </Link>
               <h3 className="mt-6 text-2xl">{program.title}</h3>
-              <p className="mt-3 text-muted">{program.summary}</p>
-              <ButtonLink href={`/programs#${program.slug}`} className="mt-6">
+              <p className="mt-3 flex-1 text-muted">{program.summary}</p>
+              <ButtonLink
+                href={`/programs#${program.slug}`}
+                className="mt-auto self-start pt-6"
+              >
                 Read more
               </ButtonLink>
             </article>
