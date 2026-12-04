@@ -5,7 +5,7 @@ import Container from "./ui/container";
 type Props = {
   title: string;
   description: string;
-  image: ImageKey;
+  image: ImageKey | string;
   alt: string;
   position?: string;
 };
@@ -21,11 +21,12 @@ export default function PageHero({
   return (
     <section className="on-dark relative flex min-h-[26rem] items-end overflow-hidden bg-ink text-white sm:min-h-[32rem]">
       <Image
-        src={IMAGES[image]}
+        src={image in IMAGES ? IMAGES[image as ImageKey] : image}
         alt={alt}
         fill
         priority
         sizes="100vw"
+        unoptimized
         className={`object-cover ${position}`}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/40" />

@@ -8,7 +8,7 @@ type Props = {
   id?: string;
   title: string;
   children: ReactNode;
-  image: ImageKey;
+  image: ImageKey | string;
   alt: string;
   imagePosition?: string;
   href?: string;
@@ -43,10 +43,11 @@ export default function SplitSection({
             }`}
           >
             <Image
-              src={IMAGES[image]}
+              src={image in IMAGES ? IMAGES[image as ImageKey] : image}
               alt={alt}
               fill
               sizes="(min-width: 1024px) 560px, 100vw"
+              unoptimized
               className={`object-cover ${imagePosition}`}
             />
           </div>

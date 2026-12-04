@@ -1,16 +1,17 @@
 import ButtonLink from "../components/ui/button-link";
 import ContactForm from "../components/contact-form";
 import Container from "../components/ui/container";
-import { DISTRICTS } from "../lib/content";
-import { SITE } from "../lib/site";
+import { getContent } from "../lib/db/content";
 import PageFrame from "./page-frame";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getContent("contact");
+  const work = await getContent("work");
   return (
     <PageFrame
-      title="Help build a brighter future for every child"
-      description="Your support helps vulnerable children get nutritious food, education, healthcare and the protection they deserve."
-      image="hero"
+      title={contact.title}
+      description={contact.description}
+      image={contact.image}
       imageAlt="Children smiling together"
       imagePosition="object-[50%_30%]"
     >
@@ -25,19 +26,25 @@ export default function ContactPage() {
               <dl className="mt-10 divide-y divide-line border-y border-line">
                 <div className="py-5">
                   <dt className="text-sm text-muted">Based in</dt>
-                  <dd className="mt-1 font-semibold">{SITE.location}</dd>
+                  <dd className="mt-1 font-semibold">{contact.address}</dd>
                 </div>
                 <div className="py-5">
                   <dt className="text-sm text-muted">Email</dt>
                   <dd className="mt-1 font-semibold">
-                    <a href={`mailto:${SITE.email}`} className="hover:text-brand">
-                      {SITE.email}
+                    <a href={`mailto:${contact.email}`} className="hover:text-brand">
+                      {contact.email}
                     </a>
                   </dd>
                 </div>
+                {contact.phone && (
+                  <div className="py-5">
+                    <dt className="text-sm text-muted">Phone</dt>
+                    <dd className="mt-1 font-semibold"><a href={`tel:${contact.phone}`} className="hover:text-brand">{contact.phone}</a></dd>
+                  </div>
+                )}
                 <div className="py-5">
                   <dt className="text-sm text-muted">Districts we serve</dt>
-                  <dd className="mt-1 font-semibold">{DISTRICTS.join(", ")}</dd>
+                  <dd className="mt-1 font-semibold">{work.districts.join(", ")}</dd>
                 </div>
               </dl>
             </div>

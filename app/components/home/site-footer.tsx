@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { DISTRICTS, PROGRAMS } from "@/app/lib/content";
+import { getContent } from "@/app/lib/db/content";
 import { NAV, SITE } from "@/app/lib/site";
 import CurrentYear from "../current-year";
 import LogoMark from "../logo-mark";
@@ -41,7 +41,9 @@ const socials = [
   },
 ];
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  const work = await getContent("work");
+  const programs = await getContent("programs");
   return (
     <footer className="on-dark bg-brand-deep text-white">
       <Container className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
@@ -93,7 +95,7 @@ export default function SiteFooter() {
         <div>
           <h2 className="text-base">Programs</h2>
           <ul className="mt-5 space-y-3 text-[15px] text-white/75">
-            {PROGRAMS.map((program) => (
+            {programs.map((program) => (
               <li key={program.slug}>
                 <Link href={`/programs#${program.slug}`} className="hover:text-white">
                   {program.title}
@@ -108,8 +110,7 @@ export default function SiteFooter() {
           <p className="mt-5 text-[15px] text-white/75">
             {SITE.location}
             <br />
-            Serving {DISTRICTS.slice(0, -1).join(", ")} and{" "}
-            {DISTRICTS[DISTRICTS.length - 1]}.
+            Serving {work.districts.join(", ")}.
           </p>
         </div>
       </Container>

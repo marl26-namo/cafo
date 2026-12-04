@@ -1,8 +1,9 @@
-import { DISTRICTS } from "@/app/lib/content";
+import { getContent } from "@/app/lib/db/content";
 import ButtonLink from "../ui/button-link";
 import Container from "../ui/container";
 
-export default function CatchmentAreasSection() {
+export default async function CatchmentAreasSection() {
+  const work = await getContent("work");
   return (
     <section className="bg-white py-20 sm:py-28">
       <Container>
@@ -17,7 +18,7 @@ export default function CatchmentAreasSection() {
         </div>
 
         <ul className="mt-12 flex flex-wrap gap-x-10 gap-y-4 text-3xl font-medium tracking-tight sm:text-4xl lg:text-5xl">
-          {DISTRICTS.map((district) => (
+          {work.districts.map((district) => (
             <li key={district}>{district}</li>
           ))}
         </ul>

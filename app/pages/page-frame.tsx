@@ -7,7 +7,7 @@ import type { ImageKey } from "../lib/images";
 type PageFrameProps = {
   title: string;
   description: string;
-  image: ImageKey;
+  image: ImageKey | string;
   imageAlt: string;
   imagePosition?: string;
   children: ReactNode;
