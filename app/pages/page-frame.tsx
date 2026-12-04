@@ -10,6 +10,7 @@ type PageFrameProps = {
   image: ImageKey | string;
   imageAlt: string;
   imagePosition?: string;
+  heroContent?: ReactNode;
   children: ReactNode;
 };
 
@@ -19,19 +20,20 @@ export default function PageFrame({
   image,
   imageAlt,
   imagePosition,
+  heroContent,
   children,
 }: PageFrameProps) {
   return (
     <>
       <SiteHeader />
       <main className="flex-1">
-        <PageHero
+        {heroContent ?? <PageHero
           title={title}
           description={description}
           image={image}
           alt={imageAlt}
           position={imagePosition}
-        />
+        />}
         {children}
       </main>
       <SiteFooter />

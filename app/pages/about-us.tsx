@@ -2,6 +2,7 @@ import ExploreMore from "../components/explore-more";
 import MissionSection from "../components/home/mission-section";
 import SplitSection from "../components/split-section";
 import Container from "../components/ui/container";
+import { getContent } from "../lib/db/content";
 import PageFrame from "./page-frame";
 
 const partners = [
@@ -19,12 +20,18 @@ const partners = [
   },
 ];
 
-export default function AboutUsPage() {
+export default async function AboutUsPage() {
+  const [about, programs] = await Promise.all([
+    getContent("about"),
+    getContent("programs"),
+  ]);
+  const featuredProgram = programs[0];
+
   return (
     <PageFrame
       title="Making a difference in the lives of children"
       description="A registered charitable organisation in Blantyre, Malawi, supporting vulnerable children since 2017."
-      image="community"
+      image={about.image || "community"}
       imageAlt="Community members working together"
     >
       <section className="bg-white py-20 sm:py-28">
@@ -39,8 +46,8 @@ export default function AboutUsPage() {
       <SplitSection
         tone="mist"
         title="The children we support"
-        image="school"
-        alt="Children receiving education"
+        image={featuredProgram?.image || "school"}
+        alt={featuredProgram ? `${featuredProgram.title} program` : "Children receiving education"}
         href="/programs"
         cta="Our programs"
       >

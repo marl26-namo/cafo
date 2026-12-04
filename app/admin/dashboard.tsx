@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import AdminShell, { type NavGroup } from "./admin-shell";
 import Icon, { type IconName } from "./admin-icon";
 import { brandButtonClass, cardClass, dangerButtonClass, inputClass, labelClass, secondaryButtonClass } from "./ui";
@@ -81,6 +82,12 @@ export default function AdminDashboard({ canManageUsers, email }: { canManageUse
 
   async function save() {
     if (!content) return;
+    if ((active === "programs" || active === "work")
+      && content.work.image
+      && content.programs.some(program => program.image === content.work.image)) {
+      setStatus("Choose an Our work image that is different from every program image before saving.");
+      return;
+    }
     setSaving(true);
     setStatus("");
     try {
@@ -307,7 +314,7 @@ function ProgramsForm({ value, update, uploadImage, uploading }: {
   }
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-slate">Describe the programs your organization offers. Add as many as you need.</p>
+      <p className="text-sm text-slate">Describe the programs your organization offers. Give each program its own image; the Our work image must be different.</p>
       <button type="button" onClick={addProgram} className={secondaryButtonClass}>+ Add a program</button>
     </div>
     {value.map((program, index) => <section key={`${index}-${program.slug}`} className={cardClass}>
@@ -352,7 +359,7 @@ function WorkForm({ value, update, uploadImage, uploading }: {
       <div className="mt-5"><RepeatableText label="Locations" items={value.districts} onChange={districts => update(current => ({ ...current, districts }))} addLabel="Add a location" /></div>
     </section>
     <section className={cardClass}>
-      <SectionHeading title="Our work image" description="Choose a photo that represents your programs." />
+      <SectionHeading title="Our work image" description="Choose a photo for the Our work page that is different from every program image." />
       <div className="mt-5"><ImageField value={value.image} onChange={image => update(current => ({ ...current, image }))} uploadImage={uploadImage} uploading={uploading} /></div>
     </section>
   </div>;
@@ -504,19 +511,30 @@ function ImageField({ value, onChange, uploadImage, uploading }: {
   uploading: boolean;
 }) {
   const id = useId();
+  const [failedPreviewUrl, setFailedPreviewUrl] = useState("");
+  const previewFailed = value !== "" && failedPreviewUrl === value;
+
   return <div>
     <p className={labelClass}>Image</p>
     <div
-      role="img"
-      aria-label={value ? "Current image preview" : "No image selected"}
-      className="mt-2 flex aspect-[16/7] max-w-xl items-center justify-center overflow-hidden rounded-xl border border-hairline bg-fog bg-cover bg-center text-sm text-slate"
-      style={value ? { backgroundImage: `url("${value}")` } : undefined}
+      className="relative mt-2 flex aspect-[16/7] max-w-xl items-center justify-center overflow-hidden rounded-xl border border-hairline bg-fog text-sm text-slate"
     >
-      {!value && <span>No image selected yet</span>}
+      {value && !previewFailed
+        ? <Image
+          src={value}
+          alt="Current image preview"
+          fill
+          unoptimized
+          className="object-cover"
+          onError={() => setFailedPreviewUrl(value)}
+        />
+        : <span className="px-4 text-center">
+          {previewFailed ? "Image preview unavailable. Check your connection or choose another image." : "No image selected yet"}
+        </span>}
     </div>
-    <label htmlFor={id} className={`${secondaryButtonClass} mt-3 cursor-pointer`}>
+    <label htmlFor={id} className={`${secondaryButtonClass} relative mt-3 cursor-pointer overflow-hidden focus-within:ring-4 focus-within:ring-brand/20`}>
       {uploading ? "Uploading image…" : value ? "Replace image" : "Choose an image"}
-      <input id={id} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" disabled={uploading} onChange={async event => {
+      <input id={id} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" disabled={uploading} onChange={async event => {
         const file = event.target.files?.[0];
         if (!file) return;
         const uploadedUrl = await uploadImage(file);

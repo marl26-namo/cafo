@@ -1,20 +1,13 @@
-/**
- * Every photo on the site is listed here, so swapping in your own is a
- * one-line change. To use a local photo, drop it in /public/images and set
- * the value to "/images/your-photo.jpg".
- *
- * Remote URLs must not include a query string (next/image resizes them).
- */
+const databaseImage = (id: string) => `/api/uploads/${id}`;
 const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}`;
 
 export const IMAGES = {
-  hero: unsplash("1488521787991-ed7bbaae773c"),
-  community: unsplash("1469571486292-0ba58a3f068b"),
-  child: unsplash("1503454537195-1dcabb73ffb9"),
-  // Admin login background. Swap the id for any Unsplash photo (no query string).
+  hero: databaseImage("00000000-0000-4000-8000-000000000001"),
+  community: databaseImage("00000000-0000-4000-8000-000000000001"),
+  child: databaseImage("00000000-0000-4000-8000-000000000003"),
   login: unsplash("1503454537195-1dcabb73ffb9"),
-  school: "/school.jpg",
-  protection: "/protection.jpg",
+  school: databaseImage("00000000-0000-4000-8000-000000000001"),
+  protection: databaseImage("00000000-0000-4000-8000-000000000002"),
 } as const;
 
 export type ImageKey = keyof typeof IMAGES;

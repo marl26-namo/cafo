@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
+    "db:images:migrate": "node scripts/migrate-site-images.mjs",
     "db:admin:bootstrap": "node scripts/bootstrap-admin.mjs"
   },
   "dependencies": {

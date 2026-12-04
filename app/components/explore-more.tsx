@@ -2,11 +2,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { IMAGES } from "@/app/lib/images";
 import { PAGES } from "@/app/lib/site";
+import { getContent } from "@/app/lib/db/content";
 import ButtonLink from "./ui/button-link";
 import Container from "./ui/container";
 
 /** Closing "Read more" tiles that link to the other pages. */
-export default function ExploreMore({ current }: { current: string }) {
+export default async function ExploreMore({ current }: { current: string }) {
+  const [about, programs, work] = await Promise.all([
+    getContent("about"),
+    getContent("programs"),
+    getContent("work"),
+  ]);
+  const pageImages: Record<string, string> = {
+    "/about": about.image || IMAGES.community,
+    "/programs": programs[0]?.image || IMAGES.school,
+    "/work": work.image || IMAGES.child,
+  };
   const others = PAGES.filter((page) => page.href !== current).slice(0, 2);
 
   return (
@@ -23,7 +34,7 @@ export default function ExploreMore({ current }: { current: string }) {
                 className="relative block aspect-[16/10] overflow-hidden rounded-md bg-line"
               >
                 <Image
-                  src={IMAGES[page.image]}
+                  src={pageImages[page.href] || IMAGES[page.image]}
                   alt=""
                   fill
                   sizes="(min-width: 768px) 560px, 100vw"

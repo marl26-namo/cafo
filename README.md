@@ -22,10 +22,11 @@ Do not commit `.env.local` or expose these values in browser code.
 
 ```bash
 npm run db:migrate
+npm run db:images:migrate
 npm run db:admin:bootstrap
 ```
 
-The migration command creates the content, admin-user, and session tables. The bootstrap command creates the first administrator only when no active administrator exists. It reads optional `ADMIN_EMAIL` and `ADMIN_PASSWORD` values from `.env` or `.env.local`; if either is missing, it asks for the email or securely prompts for the password. Remove the seed password from the environment file after bootstrapping. Create and manage additional administrator or editor accounts from **Manage users** in the dashboard. There is no public registration.
+The migration command creates the content, admin-user, session, and image tables. The image migration stores the built-in public photos in PostgreSQL and converts existing public content image references into database-backed images. The bootstrap command creates the first administrator only when no active administrator exists. It reads optional `ADMIN_EMAIL` and `ADMIN_PASSWORD` values from `.env` or `.env.local`; if either is missing, it asks for the email or securely prompts for the password. Remove the seed password from the environment file after bootstrapping. Create and manage additional administrator or editor accounts from **Manage users** in the dashboard. There is no public registration.
 
 ## 4. Run
 

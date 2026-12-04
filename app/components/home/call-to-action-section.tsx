@@ -1,14 +1,16 @@
-import { IMAGES } from "@/app/lib/images";
+import { getContent } from "@/app/lib/db/content";
 import ButtonLink from "../ui/button-link";
 import Container from "../ui/container";
 
-export default function CallToActionSection() {
+export default async function CallToActionSection() {
+  const about = await getContent("about");
+
   return (
     <section
       id="contact"
       className="on-dark relative bg-ink bg-cover bg-center py-28 text-white sm:py-36 md:bg-fixed"
       style={{
-        backgroundImage: `url(${IMAGES.community}?auto=format&fit=crop&w=2000&q=70)`,
+        backgroundImage: `url("${about.image}")`,
       }}
     >
       <div className="absolute inset-0 bg-black/60" />
