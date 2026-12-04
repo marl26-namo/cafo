@@ -8,6 +8,16 @@
   --color-muted: #52605a;
   --color-mist: #f3f5f2;
   --color-line: #dfe5e0;
+
+  /* Admin UI aliases use the same CAFO palette as the public site. */
+  --color-shell: #e9efea;
+  --color-navy: #16211b;
+  --color-flame: #b83a3a;
+  --color-flame-deep: #922d2d;
+  --color-fog: #f3f5f2;
+  --color-hairline: #dfe5e0;
+  --color-slate: #52605a;
+  --color-cream: #ffffff;
 }
 
 @theme inline {
@@ -16,6 +26,13 @@
 
 :root {
   color-scheme: light;
+}
+
+html:has([data-admin-shell]),
+body:has([data-admin-shell]) {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {

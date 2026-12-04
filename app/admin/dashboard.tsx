@@ -2,18 +2,19 @@
 
 import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import LogoMark from "@/app/components/logo-mark";
+import AdminShell, { type NavGroup } from "./admin-shell";
+import Icon, { type IconName } from "./admin-icon";
+import { brandButtonClass, cardClass, dangerButtonClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from "./ui";
 
 const sections = [
-  ["hero", "Home page"],
-  ["about", "About us"],
-  ["mission", "Our mission"],
-  ["programs", "Programs"],
-  ["work", "Our work"],
-  ["contact", "Contact details"],
-  ["news", "News & updates"],
-] as const;
+  ["hero", "Home page", "home"],
+  ["about", "About us", "info"],
+  ["mission", "Our mission", "target"],
+  ["programs", "Programs", "layers"],
+  ["work", "Our work", "heart"],
+  ["contact", "Contact details", "mail"],
+  ["news", "News & updates", "news"],
+] as const satisfies readonly (readonly [string, string, IconName])[];
 
 type SectionKey = typeof sections[number][0];
 type HeroSlide = { id: string; title: string; description: string; image: string; primaryLabel: string; secondaryLabel: string };
@@ -29,14 +30,20 @@ type SiteContent = {
   news: NewsItem[];
 };
 
-const inputClass = "mt-2 block w-full rounded-lg border border-line bg-white px-4 py-3 text-ink shadow-sm outline-none transition placeholder:text-muted/60 focus:border-brand focus:ring-2 focus:ring-brand/15";
-const labelClass = "block text-sm font-medium text-ink";
-const cardClass = "rounded-xl border border-line bg-white p-5 shadow-sm sm:p-6";
-const primaryButtonClass = "inline-flex items-center justify-center rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButtonClass = "inline-flex items-center justify-center rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand/40 hover:bg-mist disabled:cursor-not-allowed disabled:opacity-50";
-const dangerButtonClass = "inline-flex items-center justify-center rounded-lg border border-accent/20 bg-white px-3 py-2 text-sm font-medium text-accent transition hover:bg-accent/5 disabled:opacity-50";
+/** Small numbers shown on the section banner, computed from the content being edited. */
+function sectionStats(content: SiteContent, key: SectionKey): [number, string, IconName?][] {
+  switch (key) {
+    case "hero": return [[content.hero.slides.length, "slides", "slides"], [content.hero.slides.filter(slide => slide.image).length, "with photo", "image"]];
+    case "about": return [[content.about.paragraphs.length, "paragraphs"], [content.about.image ? 1 : 0, "photo"]];
+    case "mission": return [[content.mission.text.trim() ? content.mission.text.trim().split(/\s+/).length : 0, "words"]];
+    case "programs": return [[content.programs.length, "programs"], [content.programs.reduce((total, program) => total + program.details.length, 0), "items"]];
+    case "work": return [[content.work.objectives.length, "objectives"], [content.work.districts.length, "locations"]];
+    case "contact": return [[[content.contact.email, content.contact.phone, content.contact.address].filter(Boolean).length, "of 3 details"]];
+    case "news": return [[content.news.length, "stories"], [content.news.filter(story => story.published).length, "live"]];
+  }
+}
 
-export default function AdminDashboard({ canManageUsers }: { canManageUsers: boolean }) {
+export default function AdminDashboard({ canManageUsers, email }: { canManageUsers: boolean; email?: string }) {
   const [content, setContent] = useState<SiteContent | null>(null);
   const [active, setActive] = useState<SectionKey>("hero");
   const [status, setStatus] = useState("");
@@ -119,79 +126,74 @@ export default function AdminDashboard({ canManageUsers }: { canManageUsers: boo
     }
   }
 
-  async function logout() {
-    const response = await fetch("/api/admin/login", { method: "DELETE" });
-    if (response.ok) router.replace("/admin/login");
-    else setStatus("Unable to sign out. Please try again.");
-  }
+  const activeSection = sections.find(([key]) => key === active) ?? sections[0];
+  const activeLabel = activeSection[1];
+  const stats = content ? sectionStats(content, active) : [];
+  const isError = status.includes("couldn't") || status.includes("Unable");
 
-  const activeLabel = sections.find(([key]) => key === active)?.[1];
+  const groups: NavGroup[] = [
+    {
+      heading: "Website sections",
+      items: sections.map(([key, label, icon]) => ({
+        key,
+        label,
+        icon,
+        active: active === key,
+        badge: key === "news" && content ? content.news.filter(story => !story.published).length : undefined,
+        onSelect: () => { setActive(key); setStatus(""); },
+      })),
+    },
+    {
+      heading: "Account",
+      items: canManageUsers ? [{ key: "users", label: "Manage users", icon: "users", href: "/admin/users" }] : [],
+    },
+  ];
 
-  return <main className="min-h-screen bg-mist text-ink">
-    <header className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <Link href="/admin" className="flex items-center gap-3">
-          <LogoMark className="h-14 w-14" />
-          <span>
-            <span className="block text-sm font-extrabold leading-tight tracking-tight">CHILDREN&apos;S <span className="text-accent">AID</span></span>
-            <span className="block text-[10px] font-bold tracking-[.19em] text-brand">FOUNDATION</span>
-            <span className="mt-1 block text-sm font-semibold">Website dashboard</span>
-          </span>
-        </Link>
-        <div className="flex flex-wrap gap-2">
-          {canManageUsers && <a href="/admin/users" className={secondaryButtonClass}>Manage users</a>}
-          <a href="/" target="_blank" rel="noreferrer" className={secondaryButtonClass}>View website ↗</a>
-          <button type="button" onClick={logout} className={secondaryButtonClass}>Sign out</button>
-        </div>
+  return <AdminShell email={email} role={canManageUsers ? "admin" : "editor"} groups={groups} contentKey={active}>
+    <section className="overflow-hidden rounded-2xl border border-hairline bg-white">
+      <div className="relative h-28 bg-gradient-to-r from-brand-deep via-brand to-brand/85 sm:h-32">
+        {stats.length > 0 && <dl className="absolute bottom-3 right-3 flex divide-x divide-white/25 rounded-xl bg-white/15 px-1 py-2 text-white backdrop-blur-sm sm:right-5">
+          {stats.map(([value, label, icon]) => <div key={label} className="px-3 text-center sm:px-4">
+            <dd className="flex items-center justify-center gap-1.5 text-base font-semibold leading-tight">
+              {icon && <Icon name={icon} className="size-4 shrink-0" />}
+              {value}
+            </dd>
+            <dt className="whitespace-nowrap text-[11px] leading-tight text-white/80">{label}</dt>
+          </div>)}
+        </dl>}
       </div>
-    </header>
+      <div className="px-5 pb-6 sm:px-7">
+        <span className="-mt-10 flex size-20 items-center justify-center rounded-full border-4 border-white bg-fog text-navy shadow-sm"><Icon name={activeSection[2]} className="size-8" /></span>
+        <p className="mt-4 text-xs font-bold uppercase tracking-[.18em] text-brand">Content editor</p>
+        <h2 className="mt-1 text-2xl font-semibold sm:text-3xl">{activeLabel}</h2>
+        <p className="mt-2 max-w-2xl text-sm text-slate">These details appear on your public website. Changes only go live after you save.</p>
+      </div>
+    </section>
 
-    <div className="mx-auto grid max-w-7xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[245px_minmax(0,1fr)]">
-      <aside className="h-fit rounded-xl border border-line bg-white p-3 shadow-sm lg:sticky lg:top-6">
-        <p className="px-3 py-3 text-xs font-semibold uppercase tracking-wider text-muted">Website sections</p>
-        <nav aria-label="Website sections" className="grid grid-cols-2 gap-1 lg:grid-cols-1">
-          {sections.map(([key, label]) => <button
-            type="button"
-            key={key}
-            onClick={() => { setActive(key); setStatus(""); }}
-            aria-current={active === key ? "page" : undefined}
-            className={`rounded-lg px-3 py-3 text-left text-sm font-medium transition ${active === key ? "bg-brand text-white shadow-sm" : "text-ink hover:bg-mist"}`}
-          >{label}</button>)}
-        </nav>
-        <p className="mt-5 rounded-lg bg-mist px-3 py-3 text-xs leading-relaxed text-muted">
-          Choose a section, update its fields, then select “Save changes”. No code or special formatting needed.
-        </p>
-      </aside>
-
-      <section className="min-w-0">
-        <div className="mb-6">
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-brand">Content editor</p>
-          <h2 className="mt-2 text-3xl font-semibold">{activeLabel}</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted">These details appear on your public website. Changes only go live after you save.</p>
-        </div>
-
-        {loading ? <div className={`${cardClass} py-12 text-center text-muted`} role="status">Loading your website content…</div> : content && <>
-          {active === "hero" && <HeroForm value={content.hero} update={update => updateSection("hero", update)} uploadImage={uploadImage} uploading={uploading} />}
-          {active === "about" && <AboutForm value={content.about} update={update => updateSection("about", update)} uploadImage={uploadImage} uploading={uploading} />}
-          {active === "mission" && <MissionForm value={content.mission} update={update => updateSection("mission", update)} />}
-          {active === "programs" && <ProgramsForm value={content.programs} update={update => updateSection("programs", update)} uploadImage={uploadImage} uploading={uploading} />}
-          {active === "work" && <WorkForm value={content.work} update={update => updateSection("work", update)} uploadImage={uploadImage} uploading={uploading} />}
-          {active === "contact" && <ContactForm value={content.contact} update={update => updateSection("contact", update)} uploadImage={uploadImage} uploading={uploading} />}
-          {active === "news" && <NewsForm value={content.news} update={update => updateSection("news", update)} uploadImage={uploadImage} uploading={uploading} />}
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 shadow-sm sm:px-6">
-            <p aria-live="polite" role="status" className={`text-sm ${status.includes("couldn't") || status.includes("Unable") ? "text-accent" : "text-muted"}`}>
-              {status || "Remember to save when you’re finished."}
-            </p>
-            <button type="button" onClick={save} disabled={saving || uploading} className={primaryButtonClass}>
-              {saving ? "Saving…" : "Save changes"}
-            </button>
-          </div>
-        </>}
-        {!loading && !content && <p role="alert" className="rounded-xl border border-accent/20 bg-white p-5 text-accent">{status || "Website content is unavailable."}</p>}
-      </section>
+    <div className="mt-5">
+      {loading ? <div className={`${cardClass} py-12 text-center text-slate`} role="status">Loading your website content…</div> : content && <>
+        {active === "hero" && <HeroForm value={content.hero} update={update => updateSection("hero", update)} uploadImage={uploadImage} uploading={uploading} />}
+        {active === "about" && <AboutForm value={content.about} update={update => updateSection("about", update)} uploadImage={uploadImage} uploading={uploading} />}
+        {active === "mission" && <MissionForm value={content.mission} update={update => updateSection("mission", update)} />}
+        {active === "programs" && <ProgramsForm value={content.programs} update={update => updateSection("programs", update)} uploadImage={uploadImage} uploading={uploading} />}
+        {active === "work" && <WorkForm value={content.work} update={update => updateSection("work", update)} uploadImage={uploadImage} uploading={uploading} />}
+        {active === "contact" && <ContactForm value={content.contact} update={update => updateSection("contact", update)} uploadImage={uploadImage} uploading={uploading} />}
+        {active === "news" && <NewsForm value={content.news} update={update => updateSection("news", update)} uploadImage={uploadImage} uploading={uploading} />}
+      </>}
+      {!loading && !content && <p role="alert" className="rounded-2xl border border-accent/25 bg-white p-5 text-accent">{status || "Website content is unavailable."}</p>}
     </div>
-  </main>;
+
+    {content && <div className="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-hairline bg-white/95 px-5 py-4 shadow-[0_-8px_24px_rgba(15,74,40,.08)] backdrop-blur sm:px-7">
+      <div>
+        <p aria-live="polite" role="status" className={`text-sm ${isError ? "text-accent" : "text-slate"}`}>
+          {status || `Changes to ${activeLabel} are not live until you save.`}
+        </p>
+      </div>
+      <button type="button" onClick={save} disabled={saving || uploading} className={brandButtonClass}>
+        {saving ? "Saving…" : "Save changes"}
+      </button>
+    </div>}
+  </AdminShell>;
 }
 
 function HeroForm({ value, update, uploadImage, uploading }: {
@@ -230,7 +232,7 @@ function HeroForm({ value, update, uploadImage, uploading }: {
 
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="max-w-2xl text-sm text-muted">Add as many welcome slides as you need. Visitors can move between slides with Previous and Next buttons; slides do not change automatically.</p>
+      <p className="max-w-2xl text-sm text-slate">Add as many welcome slides as you need. Slides change automatically, and visitors can use Previous and Next to navigate or pause the slideshow.</p>
       <button type="button" onClick={addSlide} className={secondaryButtonClass}>+ Add a welcome slide</button>
     </div>
     {value.slides.map((slide, index) => <section key={slide.id} className={cardClass}>
@@ -245,17 +247,17 @@ function HeroForm({ value, update, uploadImage, uploading }: {
       <div className="mt-5 space-y-4">
         <TextField label={`Slide ${index + 1} heading`} value={slide.title} onChange={title => updateSlide(index, { title })} required />
         <TextAreaField label={`Slide ${index + 1} introduction`} help="A few sentences to welcome visitors." value={slide.description} onChange={description => updateSlide(index, { description })} rows={4} required />
-        <div className="border-t border-line pt-4">
+        <div className="border-t border-hairline pt-4">
           <ImageField value={slide.image} onChange={image => updateSlide(index, { image })} uploadImage={uploadImage} uploading={uploading} />
         </div>
-        <div className="grid gap-4 rounded-lg bg-mist p-4 md:grid-cols-2">
+        <div className="grid gap-4 rounded-xl bg-fog p-4 md:grid-cols-2">
           <div>
             <TextField label={`Slide ${index + 1} first button text`} value={slide.primaryLabel} onChange={primaryLabel => updateSlide(index, { primaryLabel })} required />
-            <p className="mt-1 text-xs text-muted">This button always links to the Our Work page.</p>
+            <p className="mt-1 text-xs text-slate">This button always links to the Our Work page.</p>
           </div>
           <div>
             <TextField label={`Slide ${index + 1} second button text`} value={slide.secondaryLabel} onChange={secondaryLabel => updateSlide(index, { secondaryLabel })} required />
-            <p className="mt-1 text-xs text-muted">This button always links to the Contact page.</p>
+            <p className="mt-1 text-xs text-slate">This button always links to the Contact page.</p>
           </div>
         </div>
       </div>
@@ -305,7 +307,7 @@ function ProgramsForm({ value, update, uploadImage, uploading }: {
   }
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-muted">Describe the programs your organization offers. Add as many as you need.</p>
+      <p className="text-sm text-slate">Describe the programs your organization offers. Add as many as you need.</p>
       <button type="button" onClick={addProgram} className={secondaryButtonClass}>+ Add a program</button>
     </div>
     {value.map((program, index) => <section key={`${index}-${program.slug}`} className={cardClass}>
@@ -318,7 +320,7 @@ function ProgramsForm({ value, update, uploadImage, uploading }: {
         <TextAreaField label="Short description" value={program.summary} onChange={summary => update(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, summary } : item))} rows={3} required />
         <TextField label="Page address (slug)" help="Short address used in the page URL, such as food-nutrition." value={program.slug} onChange={slug => update(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, slug: slugify(slug) } : item))} required />
         <RepeatableText label="What this program includes" items={program.details} onChange={details => update(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, details } : item))} addLabel="Add an item" />
-        <div className="border-t border-line pt-4">
+        <div className="border-t border-hairline pt-4">
           <ImageField value={program.image} onChange={image => update(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, image } : item))} uploadImage={uploadImage} uploading={uploading} />
         </div>
       </div>
@@ -391,15 +393,28 @@ function NewsForm({ value, update, uploadImage, uploading }: {
   uploadImage: (file: File) => Promise<string | null>;
   uploading: boolean;
 }) {
+  const [filter, setFilter] = useState<"all" | "published" | "draft">("all");
   function addStory() {
+    setFilter("all");
     update(current => [...current, { id: crypto.randomUUID(), title: "", summary: "", image: "", date: new Date().toISOString().slice(0, 10), published: false }]);
   }
+  const publishedCount = value.filter(story => story.published).length;
+  const filters = [["all", "All", value.length], ["published", "Published", publishedCount], ["draft", "Drafts", value.length - publishedCount]] as const;
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-muted">Share stories and updates. Drafts stay hidden until published.</p>
-      <button type="button" onClick={addStory} className={secondaryButtonClass}>+ Add a story</button>
+      <div role="tablist" aria-label="Filter stories" className="flex flex-wrap gap-2">
+        {filters.map(([key, label, count]) => <button
+          key={key}
+          type="button"
+          role="tab"
+          aria-selected={filter === key}
+          onClick={() => setFilter(key)}
+          className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${filter === key ? "border-navy bg-navy text-white" : "border-hairline bg-white text-navy hover:bg-fog"}`}
+        >{label}<span className="rounded-full bg-flame px-2 text-[11px] font-semibold text-white">{count}</span></button>)}
+      </div>
+      <button type="button" onClick={addStory} className={primaryButtonClass}>+ Add a story</button>
     </div>
-    {value.map((story, index) => <section key={story.id || index} className={cardClass}>
+    {value.map((story, index) => (filter === "all" || (filter === "published") === story.published) && <section key={story.id || index} className={cardClass}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeading title={story.title || `Story ${index + 1}`} description="Write a short update for your website visitors." />
         <button type="button" onClick={() => update(current => current.filter((_, itemIndex) => itemIndex !== index))} className={dangerButtonClass}>Remove</button>
@@ -409,12 +424,12 @@ function NewsForm({ value, update, uploadImage, uploading }: {
         <TextAreaField label="Short story" value={story.summary} onChange={summary => update(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, summary } : item))} rows={4} required />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Date" type="date" value={story.date} onChange={date => update(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, date } : item))} required />
-          <label className="flex items-center gap-3 self-end rounded-lg border border-line bg-mist px-4 py-3 text-sm font-medium text-ink">
-            <input type="checkbox" checked={story.published} onChange={event => update(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, published: event.target.checked } : item))} className="size-4 accent-brand" />
+          <label className="flex items-center gap-3 self-end rounded-xl border border-hairline bg-fog px-4 py-3 text-sm font-medium text-navy">
+            <input type="checkbox" checked={story.published} onChange={event => update(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, published: event.target.checked } : item))} className="size-4 accent-flame" />
             Show this story on the website
           </label>
         </div>
-        <div className="border-t border-line pt-4">
+        <div className="border-t border-hairline pt-4">
           <ImageField value={story.image} onChange={image => update(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, image } : item))} uploadImage={uploadImage} uploading={uploading} />
         </div>
       </div>
@@ -424,7 +439,7 @@ function NewsForm({ value, update, uploadImage, uploading }: {
 }
 
 function SectionHeading({ title, description }: { title: string; description: string }) {
-  return <div><h3 className="text-lg font-semibold">{title}</h3><p className="mt-1 text-sm leading-relaxed text-muted">{description}</p></div>;
+  return <div><h3 className="text-lg font-semibold">{title}</h3><p className="mt-1 text-sm leading-relaxed text-slate">{description}</p></div>;
 }
 
 function TextField({ label, value, onChange, help, type = "text", required = false }: {
@@ -438,7 +453,7 @@ function TextField({ label, value, onChange, help, type = "text", required = fal
   const id = useId();
   return <label htmlFor={id} className={labelClass}>
     {label}
-    {help && <span className="mt-1 block text-xs font-normal leading-relaxed text-muted">{help}</span>}
+    {help && <span className="mt-1 block text-xs font-normal leading-relaxed text-slate">{help}</span>}
     <input id={id} type={type} value={value} onChange={event => onChange(event.target.value)} className={inputClass} required={required} />
   </label>;
 }
@@ -454,7 +469,7 @@ function TextAreaField({ label, value, onChange, help, rows = 3, required = fals
   const id = useId();
   return <label htmlFor={id} className={labelClass}>
     {label}
-    {help && <span className="mt-1 block text-xs font-normal leading-relaxed text-muted">{help}</span>}
+    {help && <span className="mt-1 block text-xs font-normal leading-relaxed text-slate">{help}</span>}
     <textarea id={id} rows={rows} value={value} onChange={event => onChange(event.target.value)} className={`${inputClass} resize-y`} required={required} />
   </label>;
 }
@@ -469,7 +484,7 @@ function RepeatableText({ label, help, items, onChange, addLabel, multiline = fa
 }) {
   return <fieldset>
     <legend className={labelClass}>{label}</legend>
-    {help && <p className="mt-1 text-xs text-muted">{help}</p>}
+    {help && <p className="mt-1 text-xs text-slate">{help}</p>}
     <div className="mt-3 space-y-3">
       {items.map((item, index) => <div key={index} className="flex items-start gap-2">
         {multiline
@@ -494,7 +509,7 @@ function ImageField({ value, onChange, uploadImage, uploading }: {
     <div
       role="img"
       aria-label={value ? "Current image preview" : "No image selected"}
-      className="mt-2 flex aspect-[16/7] max-w-xl items-center justify-center overflow-hidden rounded-lg border border-line bg-mist bg-cover bg-center text-sm text-muted"
+      className="mt-2 flex aspect-[16/7] max-w-xl items-center justify-center overflow-hidden rounded-xl border border-hairline bg-fog bg-cover bg-center text-sm text-slate"
       style={value ? { backgroundImage: `url("${value}")` } : undefined}
     >
       {!value && <span>No image selected yet</span>}
@@ -509,14 +524,14 @@ function ImageField({ value, onChange, uploadImage, uploading }: {
         event.target.value = "";
       }} />
     </label>
-    <p className="mt-2 text-xs text-muted">Choose a JPG, PNG, WEBP or GIF image up to 4 MB. Uploaded images are stored in the website database.</p>
+    <p className="mt-2 text-xs text-slate">Choose a JPG, PNG, WEBP or GIF image up to 4 MB. Uploaded images are stored in the website database.</p>
   </div>;
 }
 
 function EmptyState({ title, text, action, onAction }: { title: string; text: string; action: string; onAction: () => void }) {
   return <div className={`${cardClass} py-10 text-center`}>
     <h3 className="text-lg font-semibold">{title}</h3>
-    <p className="mt-2 text-sm text-muted">{text}</p>
+    <p className="mt-2 text-sm text-slate">{text}</p>
     <button type="button" onClick={onAction} className={`${primaryButtonClass} mt-5`}>+ {action}</button>
   </div>;
 }

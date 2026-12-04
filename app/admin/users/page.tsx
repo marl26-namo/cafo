@@ -9,5 +9,5 @@ export default async function AdminUsersPage() {
   if (!admin) redirect("/admin/login");
   if (admin.role !== "admin") redirect("/admin");
 
-  return <AdminUsersManager currentUserId={admin.id} />;
+  return <AdminUsersManager currentUserId={admin.id} email={admin.email} />;
 }
