@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminShell, { type NavGroup } from "./admin-shell";
 import Icon, { type IconName } from "./admin-icon";
-import { brandButtonClass, cardClass, dangerButtonClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from "./ui";
+import { brandButtonClass, cardClass, dangerButtonClass, inputClass, labelClass, secondaryButtonClass } from "./ui";
 
 const sections = [
   ["hero", "Home page", "home"],
@@ -163,7 +163,7 @@ export default function AdminDashboard({ canManageUsers, email }: { canManageUse
         </dl>}
       </div>
       <div className="px-5 pb-6 sm:px-7">
-        <span className="-mt-10 flex size-20 items-center justify-center rounded-full border-4 border-white bg-fog text-navy shadow-sm"><Icon name={activeSection[2]} className="size-8" /></span>
+        <span className="relative z-10 -mt-10 flex size-20 items-center justify-center rounded-full border-4 border-white bg-fog text-navy shadow-sm"><Icon name={activeSection[2]} className="size-8" /></span>
         <p className="mt-4 text-xs font-bold uppercase tracking-[.18em] text-brand">Content editor</p>
         <h2 className="mt-1 text-2xl font-semibold sm:text-3xl">{activeLabel}</h2>
         <p className="mt-2 max-w-2xl text-sm text-slate">These details appear on your public website. Changes only go live after you save.</p>
@@ -412,7 +412,7 @@ function NewsForm({ value, update, uploadImage, uploading }: {
           className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${filter === key ? "border-navy bg-navy text-white" : "border-hairline bg-white text-navy hover:bg-fog"}`}
         >{label}<span className="rounded-full bg-flame px-2 text-[11px] font-semibold text-white">{count}</span></button>)}
       </div>
-      <button type="button" onClick={addStory} className={primaryButtonClass}>+ Add a story</button>
+      <button type="button" onClick={addStory} className={brandButtonClass}>+ Add a story</button>
     </div>
     {value.map((story, index) => (filter === "all" || (filter === "published") === story.published) && <section key={story.id || index} className={cardClass}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -532,7 +532,7 @@ function EmptyState({ title, text, action, onAction }: { title: string; text: st
   return <div className={`${cardClass} py-10 text-center`}>
     <h3 className="text-lg font-semibold">{title}</h3>
     <p className="mt-2 text-sm text-slate">{text}</p>
-    <button type="button" onClick={onAction} className={`${primaryButtonClass} mt-5`}>+ {action}</button>
+    <button type="button" onClick={onAction} className={`${brandButtonClass} mt-5`}>+ {action}</button>
   </div>;
 }
 

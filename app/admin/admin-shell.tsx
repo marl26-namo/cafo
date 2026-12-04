@@ -95,10 +95,10 @@ export default function AdminShell({ email, role, groups, children, contentKey }
 
   return <main data-admin-shell className="h-dvh w-full overflow-hidden bg-fog text-navy">
     <div className="grid h-full min-h-0 w-full grid-rows-[minmax(0,1fr)] overflow-hidden bg-white lg:grid-cols-[250px_minmax(0,1fr)]">
-      <aside className="hidden border-r border-hairline lg:block lg:h-full lg:overflow-y-auto">
-        <div className="flex min-h-full flex-col px-5 py-6">
-          {brand}
-          <nav aria-label="Dashboard" className="mt-8 flex-1 space-y-6">
+      <aside className="hidden border-r border-hairline lg:flex lg:h-full lg:flex-col lg:overflow-hidden">
+        <div className="flex h-full min-h-0 flex-col px-5 py-6">
+          <div className="shrink-0">{brand}</div>
+          <nav aria-label="Dashboard" className="mt-8 min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain">
             {visible.map((group, index) => <div key={group.heading ?? index}>
               {group.heading && <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate">{group.heading}</p>}
               <div className="space-y-1">{group.items.map(item => <NavRow key={item.key} item={item} />)}</div>
