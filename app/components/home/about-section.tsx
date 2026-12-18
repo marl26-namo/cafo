@@ -1,0 +1,4 @@
+import { getContent } from "@/app/lib/db/content";
+import SplitSection from "../split-section";
+import { SITE } from "@/app/lib/site";
+export default async function AboutSection() { const about=await getContent("about"); return <SplitSection id="about" title={about.title} image={about.image} alt="Community members working together" href="/about"><p>{about.paragraphs[0]}</p><p>{about.paragraphs[1]}</p><dl className="grid grid-cols-3 gap-4 border-t border-line pt-6 text-ink"><div><dt className="text-sm text-muted">Founded</dt><dd className="mt-1 font-semibold">2017</dd></div><div><dt className="text-sm text-muted">Based in</dt><dd className="mt-1 font-semibold">{SITE.location}</dd></div><div><dt className="text-sm text-muted">Working across</dt><dd className="mt-1 font-semibold">7 districts</dd></div></dl></SplitSection>; }
